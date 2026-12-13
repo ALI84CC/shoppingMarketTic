@@ -1,26 +1,29 @@
-import axios from 'axios';
-import type { ProductProps } from '../interfaces/Product.ts';
+import { supabase } from '../../lib/supabase';
+import type { ProductProps } from '../interfaces/Product';
 
+const findAll = async (type: string): Promise<ProductProps[]> => {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .order('preco', { ascending: true });
 
-export  const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+  if (error) throw error;
+  if (!data) return [];
 
-const findAll = async (type: string) => {
-  if (type) {
-    const response = await api.get<ProductProps[]>('products/?_sort=preco');
-    return type === 'desc' ? response.data.reverse() : response.data;
-  }
-  const response = await api.get<ProductProps[]>('products');
-  return response.data;
+  // Aqui eu falo pro TS: "confia, isso é ProductProps"
+  const products = data as ProductProps[];
+
+  return type === 'desc' ? [...products].reverse() : products;
 };
 
-const searchName = async (name: string) => {
-  const response = await api.get<ProductProps[]>(`products?nome_like=${name}`);
-  return response.data;
+const searchName = async (name: string): Promise<ProductProps[]> => {
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .ilike('nome', `%${name}%`);
+
+  if (error) throw error;
+  return data || [];
 };
 
 const ProductService = {
