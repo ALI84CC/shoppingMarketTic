@@ -1,4 +1,4 @@
-import http from '../../http-common';
+import { supabase } from '../../lib/supabase';
 
 export interface SaveLoginUser {
   accessToken: string;
@@ -10,38 +10,65 @@ const AuthService = {
     email: string;
     password: string;
   }): Promise<SaveLoginUser> {
-    const response = await http.get(
-      `/users?email=${formData.email}&password=${formData.password}`,
-    );
+    const cleanEmail = formData.email.trim().toLowerCase();
 
-    if (response.data && response.data.length > 0) {
-      const dbUser = response.data[0];
-      return {
-        accessToken: 'mock-jwt-token',
-        user: {
-          email: dbUser.email,
-          username: dbUser.username || dbUser.name,
-          id: dbUser.id,
-        },
-      };
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', cleanEmail)
+      .eq('password', formData.password)
+      .single();
+
+    if (error || !data) {
+      throw new Error('Usuário ou senha inválidos');
     }
-    throw new Error('Usuário ou senha inválidos');
+
+    return {
+      accessToken: 'mock-jwt-token',
+      user: {
+        email: data.email,
+        username: data.username,
+        id: data.id,
+      },
+    };
   },
 
-  // CORRIGIDO: Agora o register já devolve no formato da sessão
   async register(data: {
     email: string;
     password: string;
     username: string;
   }): Promise<SaveLoginUser> {
-    const response = await http.post('/users', data);
-    const dbUser = response.data;
+    const cleanEmail = data.email.trim().toLowerCase();
+    const cleanUsername = data.username.trim();
+
+    const { data: dbUser, error } = await supabase
+      .from('users')
+      .insert([
+        {
+          email: cleanEmail,
+          password: data.password,
+          username: cleanUsername,
+        },
+      ])
+      .select()
+      .single();
+
+    if (error) {
+      // Se for email duplicado, mostra mensagem mais clara
+      if (
+        error.message.includes('duplicate') ||
+        error.message.includes('unique')
+      ) {
+        throw new Error('Este email já está cadastrado');
+      }
+      throw new Error('Erro ao cadastrar. Tente novamente');
+    }
 
     return {
       accessToken: 'mock-jwt-token',
       user: {
         email: dbUser.email,
-        username: dbUser.username || dbUser.name,
+        username: dbUser.username,
         id: dbUser.id,
       },
     };
@@ -56,12 +83,12 @@ const AuthService = {
     if (!data || data === 'undefined' || data === 'null') return null;
     try {
       const parsed = JSON.parse(data);
-      // CORRIGIDO: Verifica parsed.user.email em vez de parsed.email
       return parsed && parsed.user && parsed.user.email ? parsed : null;
     } catch {
       return null;
     }
   },
+
   cleanLoggedUser() {
     localStorage.removeItem('user');
   },
