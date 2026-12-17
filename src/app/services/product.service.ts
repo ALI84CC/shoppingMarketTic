@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import type { ProductProps } from '../interfaces/Product';
 
-const create = async (product: ProductProps) => {
+const create = async (product: any) => {
   const { data, error } = await supabase
     .from('products')
     .insert([product])
@@ -27,6 +27,24 @@ const findAll = async (type: string): Promise<ProductProps[]> => {
   return type === 'desc' ? [...products].reverse() : products;
 };
 
+const remove = async (id: number) => {
+  const { error } = await supabase.from('products').delete().eq('id', id);
+
+  if (error) throw error;
+};
+
+const update = async (id: number, product: any) => {
+  const { data, error } = await supabase
+    .from('products')
+    .update(product)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
 const searchName = async (name: string): Promise<ProductProps[]> => {
   const { data, error } = await supabase
     .from('products')
@@ -41,5 +59,7 @@ const ProductService = {
   findAll,
   searchName,
   create,
+  remove,
+  update,
 };
 export default ProductService;

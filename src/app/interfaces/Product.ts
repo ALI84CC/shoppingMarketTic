@@ -11,3 +11,5 @@ export interface ProductProps {
 export interface Product {
   item: ProductProps;
 }
+
+export type CreateProduct = Omit<ProductProps, 'id'>;

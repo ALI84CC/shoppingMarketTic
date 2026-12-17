@@ -1,7 +1,7 @@
 import Input from './Input';
 import { useQuery } from '@tanstack/react-query';
 import ProductService from '../services/product.service';
-import { CiShoppingCart } from 'react-icons/ci';
+import { CiShoppingCart, CiSettings } from 'react-icons/ci';
 import type { ProductProps } from '../interfaces/Product';
 import { useMemo, useState, useEffect, type ChangeEvent, useRef } from 'react';
 import { debounce } from 'lodash';
@@ -18,6 +18,10 @@ const Header = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [userLogado, setUserLogado] = useState<any>(null);
+
+  const isAdmin =
+    userLogado?.email === 'alison84cc@gmail.com' ||
+    userLogado?.user?.email === 'alison84cc@gmail.com';
 
   const refDropDown = useRef<HTMLUListElement>(null!);
 
@@ -149,6 +153,16 @@ const Header = () => {
               </>
             )}
 
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-blue-500"
+                title="Admin"
+              >
+                <CiSettings className="h-6 w-6 md:h-7 md:w-7" />
+                <span className="hidden md:inline">Admin</span>
+              </Link>
+            )}
             <Link
               to="/shopping-cart"
               className="relative flex items-center justify-center p-1"
