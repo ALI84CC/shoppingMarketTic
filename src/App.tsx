@@ -5,6 +5,7 @@ import ShoppingCart from './app/view/ShoppingCart';
 import { ShoppingListProvider } from './app/contexts/ShoppingCart';
 import Login from './app/view/Login';
 import SignUp from './app/view/SignUp';
+import Admin from './app/view/Admin';
 
 // 1. O Layout Pai agora cuida APENAS do Header fixo e do Outlet das páginas comuns
 const AppLayout = () => {
@@ -37,7 +38,13 @@ function App() {
       path: '/register',
       element: <SignUp />,
     },
+    {
+      // Rota de Admin Isolada do cabeçalho
+      path: '/admin',
+      element: <Admin />,
+    },
   ]);
+  ('');
 
   return (
     /* 2. CORRIGIDO: O Provider agora envelopa o RouterProvider na raiz.

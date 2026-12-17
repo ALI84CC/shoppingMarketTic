@@ -1,6 +1,17 @@
 import { supabase } from '../../lib/supabase';
 import type { ProductProps } from '../interfaces/Product';
 
+const create = async (product: ProductProps) => {
+  const { data, error } = await supabase
+    .from('products')
+    .insert([product])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
 const findAll = async (type: string): Promise<ProductProps[]> => {
   const { data, error } = await supabase
     .from('products')
@@ -29,5 +40,6 @@ const searchName = async (name: string): Promise<ProductProps[]> => {
 const ProductService = {
   findAll,
   searchName,
+  create,
 };
 export default ProductService;
