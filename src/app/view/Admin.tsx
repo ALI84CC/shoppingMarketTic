@@ -88,6 +88,18 @@ export default function Admin() {
     }
   }
 
+  async function handleImagem(e: any) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await ProductService.uploadImage(file);
+      setImagem(url);
+      setMsg('Imagem enviada!');
+    } catch (err: any) {
+      setMsg('Erro na imagem: ' + err.message);
+    }
+  }
+
   if (!loggedEmail || loggedEmail !== email) {
     return <Navigate to="/login" />;
   }
@@ -185,12 +197,20 @@ export default function Admin() {
                 Imagem:
               </label>
               <input
-                type="text"
+                type="file"
                 id="imagem"
-                value={imagem}
-                onChange={(e) => setImagem(e.target.value)}
+                accept="image/png, image/jpeg, image/webp"
+                onChange={handleImagem}
                 className="w-full rounded border px-3 py-2"
               />
+              {imagem && (
+                <img
+                  src={imagem}
+                  alt="Preview"
+                  className="mt-2 h-32 w-32 rounded object-cover"
+                />
+              )}
+              <p className="mt-1 text-xs break-all text-gray-500">{imagem}</p>
             </div>
             <button
               type="submit"

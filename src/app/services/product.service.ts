@@ -55,11 +55,22 @@ const searchName = async (name: string): Promise<ProductProps[]> => {
   return data || [];
 };
 
+const uploadImage = async (file: File): Promise<string> => {
+  const nomeArquivo = `${Date.now()}-${file.name}`;
+  const { error } = await supabase.storage
+    .from('produtos')
+    .upload(nomeArquivo, file);
+  if (error) throw error;
+  const { data } = supabase.storage.from('produtos').getPublicUrl(nomeArquivo);
+  return data.publicUrl;
+};
+
 const ProductService = {
   findAll,
   searchName,
   create,
   remove,
   update,
+  uploadImage,
 };
 export default ProductService;
