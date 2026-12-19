@@ -2,7 +2,7 @@ import { supabase } from '../../lib/supabase';
 
 export interface SaveLoginUser {
   accessToken: string;
-  user: { email: string; username: string; id: number };
+  user: { email: string; username: string; id: string };
 }
 
 const AuthService = {
@@ -12,23 +12,21 @@ const AuthService = {
   }): Promise<SaveLoginUser> {
     const cleanEmail = formData.email.trim().toLowerCase();
 
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('email', cleanEmail)
-      .eq('password', formData.password)
-      .single();
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
+      password: formData.password,
+    });
 
-    if (error || !data) {
+    if (error || !data.user) {
       throw new Error('Usuário ou senha inválidos');
     }
 
     return {
-      accessToken: 'mock-jwt-token',
+      accessToken: data.session?.access_token ?? 'logado',
       user: {
-        email: data.email,
-        username: data.username,
-        id: data.id,
+        email: data.user.email ?? cleanEmail,
+        username: data.user.email?.split('@')[0] ?? cleanEmail,
+        id: data.user.id,
       },
     };
   },
@@ -39,37 +37,27 @@ const AuthService = {
     username: string;
   }): Promise<SaveLoginUser> {
     const cleanEmail = data.email.trim().toLowerCase();
-    const cleanUsername = data.username.trim();
 
-    const { data: dbUser, error } = await supabase
-      .from('users')
-      .insert([
-        {
-          email: cleanEmail,
-          password: data.password,
-          username: cleanUsername,
-        },
-      ])
-      .select()
-      .single();
+    const { data: authData, error } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password: data.password,
+    });
 
     if (error) {
-      // Se for email duplicado, mostra mensagem mais clara
-      if (
-        error.message.includes('duplicate') ||
-        error.message.includes('unique')
-      ) {
+      if (error.message.includes('already')) {
         throw new Error('Este email já está cadastrado');
       }
       throw new Error('Erro ao cadastrar. Tente novamente');
     }
 
+    if (!authData.user) throw new Error('Erro ao cadastrar');
+
     return {
-      accessToken: 'mock-jwt-token',
+      accessToken: authData.session?.access_token ?? 'logado',
       user: {
-        email: dbUser.email,
-        username: dbUser.username,
-        id: dbUser.id,
+        email: cleanEmail,
+        username: data.username.trim(),
+        id: authData.user.id,
       },
     };
   },
@@ -89,8 +77,9 @@ const AuthService = {
     }
   },
 
-  cleanLoggedUser() {
+  async cleanLoggedUser() {
     localStorage.removeItem('user');
+    await supabase.auth.signOut();
   },
 };
 
