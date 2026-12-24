@@ -17,7 +17,30 @@ const AuthService = {
       password: formData.password,
     });
 
-    if (error || !data.user) {
+    if (error) {
+      const msg = error.message.toLowerCase();
+
+      // Internet lenta / sem conexão, igual seu ERR_CONNECTION_TIMED_OUT
+      if (
+        error.status === 0 ||
+        msg.includes('fetch') ||
+        msg.includes('network')
+      ) {
+        throw new Error(
+          'Conexão lenta ou sem internet. Tente novamente em instantes',
+        );
+      }
+      if (msg.includes('email not confirmed')) {
+        throw new Error('Confirme seu email antes de entrar');
+      }
+      if (msg.includes('too many') || error.status === 429) {
+        throw new Error('Muitas tentativas. Aguarde um pouco e tente de novo');
+      }
+      // Só aqui é senha/email errado de verdade
+      throw new Error('Usuário ou senha inválidos');
+    }
+
+    if (!data.user) {
       throw new Error('Usuário ou senha inválidos');
     }
 
@@ -44,8 +67,18 @@ const AuthService = {
     });
 
     if (error) {
-      if (error.message.includes('already')) {
+      const msg = error.message.toLowerCase();
+
+      if (msg.includes('already')) {
         throw new Error('Este email já está cadastrado');
+      }
+      if (msg.includes('password')) {
+        throw new Error('Senha muito fraca. Use pelo menos 6 caracteres');
+      }
+      if (error.status === 0 || msg.includes('fetch')) {
+        throw new Error(
+          'Conexão lenta ou sem internet. Tente novamente em instantes',
+        );
       }
       throw new Error('Erro ao cadastrar. Tente novamente');
     }
