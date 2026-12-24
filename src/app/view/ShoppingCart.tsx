@@ -20,6 +20,7 @@ const ShoppingCart = () => {
   } = useShoppingList();
 
   const navigate = useNavigate();
+  const variant = 'primary';
 
   useEffect(() => {
     if (isNull(AuthService.getLoggedUser())) {
@@ -30,6 +31,11 @@ const ShoppingCart = () => {
   const handleContinueShopping = () => {
     resetOrder();
     navigate('/'); // Ajuste para a rota da sua vitrine/home, se necessário
+  };
+
+  const handleViewOrders = () => {
+    resetOrder();
+    navigate('/meus-pedidos'); // Ajuste para a rota da página de pedidos, se necessário
   };
 
   return (
@@ -70,10 +76,14 @@ const ShoppingCart = () => {
                   R$ {Number(lastOrderTotal).toFixed(2)}
                 </span>
               </div>
-
-              <Button onClick={handleContinueShopping}>
-                Continuar Comprando
-              </Button>
+              <div className="flex w-full max-w-xs flex-col gap-3">
+                <Button onClick={handleContinueShopping}>
+                  Continuar Comprando
+                </Button>
+                <Button onClick={handleViewOrders} variant={variant}>
+                  Ver Meus Pedidos
+                </Button>
+              </div>
             </div>
           ) : items.length === 0 ? (
             /* 2. EXIBE MENSAGEM SE O CARRINHO ESTIVER VAZIO */

@@ -6,6 +6,7 @@ import { ShoppingListProvider } from './app/contexts/ShoppingCart';
 import Login from './app/view/Login';
 import SignUp from './app/view/SignUp';
 import Admin from './app/view/Admin';
+import MyOrders from './app/view/MyOrders';
 
 // 1. O Layout Pai agora cuida APENAS do Header fixo e do Outlet das páginas comuns
 const AppLayout = () => {
@@ -42,6 +43,11 @@ function App() {
       // Rota de Admin Isolada do cabeçalho
       path: '/admin',
       element: <Admin />,
+    },
+    {
+      // Rota de Meus Pedidos Isolada do cabeçalho
+      path: '/meus-pedidos',
+      element: <MyOrders />,
     },
   ]);
   ('');
