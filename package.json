@@ -9,12 +9,6 @@
     "lint": "eslint .",
     "preview": "vite preview"
   },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.3",
