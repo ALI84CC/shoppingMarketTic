@@ -1,7 +1,7 @@
 import Input from './Input';
 import { useQuery } from '@tanstack/react-query';
 import ProductService from '../services/product.service';
-import { CiShoppingCart, CiSettings } from 'react-icons/ci';
+import { CiShoppingCart, CiSettings, CiReceipt } from 'react-icons/ci';
 import type { ProductProps } from '../interfaces/Product';
 import { useMemo, useState, useEffect, type ChangeEvent, useRef } from 'react';
 import { debounce } from 'lodash';
@@ -163,6 +163,18 @@ const Header = () => {
                 <span className="hidden md:inline">Admin</span>
               </Link>
             )}
+
+            {userLogado && (
+              <Link
+                to="/meus-pedidos"
+                className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-blue-500"
+                title="Meus Pedidos"
+              >
+                <CiReceipt className="h-6 w-6 md:h-7 md:w-7" />
+                <span className="hidden md:inline">Pedidos</span>
+              </Link>
+            )}
+
             <Link
               to="/shopping-cart"
               className="relative flex items-center justify-center p-1"
