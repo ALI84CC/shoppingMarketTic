@@ -195,27 +195,35 @@ export const ShoppingListProvider = ({
 
   // 5. FINALIZAR COMPRA
   const finishOrder = async () => {
-    if (totalQtd === 0) return;
+    if (totalQtd === 0) {
+      alert('Carrinho vazio');
+      return;
+    }
 
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser();
-    if (!user) return;
 
-    // PASSO 1: Cria o pedido em `orders` e pega o id dele de volta
-    // O `.select().single()` é o truque: sem ele, o Supabase não te devolve o id criado
+    if (!user) {
+      alert(
+        'Sessão não reconhecida. Saia e entre novamente. ' +
+          (userError?.message ?? ''),
+      );
+      return;
+    }
+
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .insert({ user_id: user.id, total: totalSumAmount, status: 'concluido' })
       .select()
       .single();
+
     if (orderError || !order) {
+      alert('Erro ao criar pedido: ' + orderError?.message);
       console.error('Erro ao criar pedido:', orderError);
       return;
     }
-
-    // PASSO 2: Copia cada item da cestinha para `order_items`
-    // Usa o `order.id` que acabou de nascer pra ligar tudo
 
     const itemsToSave = shoppingList.map((item) => ({
       order_id: order.id,
@@ -229,22 +237,15 @@ export const ShoppingListProvider = ({
       .insert(itemsToSave);
 
     if (itemError) {
+      alert('Erro ao salvar itens: ' + itemError.message);
       console.error('Erro ao salvar itens do pedido:', itemError);
       return;
     }
 
-    // PASSO 3: Limpa o carrinho e atualiza o estado de sucesso
     await cleanCart();
     setIsOrderCompleted(true);
     setLastOrderTotal(totalSumAmount);
   };
-
-  // 6. RESETAR ESTADO DO CARD DE SUCESSO
-  const resetOrder = () => {
-    setIsOrderCompleted(false);
-    setLastOrderTotal(0);
-  };
-
   return (
     <ShoppingListContext.Provider
       value={{
