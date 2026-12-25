@@ -259,7 +259,10 @@ export const ShoppingListProvider = ({
         onDecrease,
         cleanCart,
         finishOrder,
-        resetOrder,
+        resetOrder: () => {
+          setIsOrderCompleted(false);
+          setLastOrderTotal(0);
+        },
       }}
     >
       {children}
