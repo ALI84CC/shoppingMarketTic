@@ -1,10 +1,10 @@
 import { useState, useEffect, type ChangeEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import AuthService from '../services/auth.service';
 import Input from '../components/Input';
 import Container from '../components/Container';
 import Button from '../components/Button';
 import { FiArrowLeft } from 'react-icons/fi';
+import { supabase } from '../../lib/supabase';
 
 // CORRIGIDO: Nome do componente alterado estritamente para Login
 const Login = () => {
@@ -15,10 +15,9 @@ const Login = () => {
 
   // Proteção: Se o usuário já estiver logado, não deixa ele ver a tela de login
   useEffect(() => {
-    const session = AuthService.getLoggedUser();
-    if (session) {
-      navigate('/');
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate('/');
+    });
   }, [navigate]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -38,19 +37,17 @@ const Login = () => {
       return;
     }
 
-    try {
-      // Dispara a requisição para o seu http-common (localhost:3001/login)
-      const res = (await AuthService.autenticate(formData)) as any;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: formData.email.trim(),
+      password: formData.password,
+    });
 
-      if (res) {
-        AuthService.setLoggedUser(res); // Salva a sessão no localStorage
-        navigate('/'); // Envia o usuário de volta para a Loja
-        window.location.href = '/'; // Atualiza o cabeçalho para exibir o nome logado
-      }
-    } catch (error) {
-      console.error(error);
+    if (error) {
       setErrorMessage('E-mail ou senha incorretos. Tente novamente.');
+      return;
     }
+
+    window.location.href = '/';
   };
 
   return (
