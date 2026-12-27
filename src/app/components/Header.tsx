@@ -1,4 +1,5 @@
 import Input from './Input';
+import { supabase } from '../../lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import ProductService from '../services/product.service';
 import { CiShoppingCart, CiSettings, CiReceipt } from 'react-icons/ci';
@@ -10,7 +11,6 @@ import Container from './Container';
 import { useOnClickOutside } from '../hooks/useClickOutside';
 import { Link } from 'react-router-dom';
 import { useShoppingList } from '../contexts/ShoppingCart';
-import AuthService from '../services/auth.service';
 
 const Header = () => {
   const { totalQtd } = useShoppingList();
@@ -43,12 +43,17 @@ const Header = () => {
   );
 
   useEffect(() => {
-    const session = AuthService.getLoggedUser() as any;
-    if (session && session.user && session.user.username) {
-      setUserLogado(session.user);
-    } else {
-      setUserLogado(null);
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      setUserLogado(data.session?.user ?? null);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUserLogado(session?.user ?? null);
+      },
+    );
+
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   const handleInput = (e: ChangeEvent<HTMLInputElement>) => {
@@ -122,13 +127,15 @@ const Header = () => {
                 <span className="max-w-[110px] truncate text-xs font-medium text-gray-600 sm:max-w-none md:text-sm">
                   Olá,{' '}
                   <strong className="text-gray-800 capitalize">
-                    {userLogado.username}
+                    {userLogado.user_metadata?.username ||
+                      userLogado.user_metadata?.full_name ||
+                      userLogado.email}
                   </strong>
                   !
                 </span>
                 <button
-                  onClick={() => {
-                    AuthService.cleanLoggedUser();
+                  onClick={async () => {
+                    await supabase.auth.signOut();
                     window.location.reload();
                   }}
                   className="cursor-pointer text-xs font-semibold text-red-500 underline transition-colors hover:text-red-700"

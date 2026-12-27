@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
 import Button from '../components/Button';
 import { useShoppingList } from '../contexts/ShoppingCart';
-import { isNull } from 'lodash';
-import AuthService from '../services/auth.service';
 import { useNavigate } from 'react-router-dom';
 import Container from '../components/Container';
+import { supabase } from '../../lib/supabase';
 
 const ShoppingCart = () => {
   const {
@@ -23,11 +22,10 @@ const ShoppingCart = () => {
   const variant = 'primary';
 
   useEffect(() => {
-    if (isNull(AuthService.getLoggedUser())) {
-      navigate('/login');
-    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) navigate('/login');
+    });
   }, [navigate]);
-
   const handleContinueShopping = () => {
     resetOrder();
     navigate('/'); // Ajuste para a rota da sua vitrine/home, se necessário

@@ -64,6 +64,11 @@ const AuthService = {
     const { data: authData, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password: data.password,
+      options: {
+        data: {
+          username: data.username.trim(),
+        },
+      },
     });
 
     if (error) {
@@ -84,6 +89,10 @@ const AuthService = {
     }
 
     if (!authData.user) throw new Error('Erro ao cadastrar');
+
+    if (!authData.session) {
+      throw new Error('Cadastro feito. Confirme seu e-mail para entrar.');
+    }
 
     return {
       accessToken: authData.session?.access_token ?? 'logado',
