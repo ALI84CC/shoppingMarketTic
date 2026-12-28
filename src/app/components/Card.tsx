@@ -15,13 +15,13 @@ const Card = ({ item }: CardProps) => {
   });
 
   return (
-    <div className="group flex w-full flex-col justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+    <div className="group flex w-full flex-col justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl">
       {/* 1. Moldura padronizada: sempre terá 160px (h-40) de altura, independente da API */}
       <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-50 p-4">
         <img
           src={item.imagem}
           alt={item.nome}
-          className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+          className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-110"
         />
       </div>
 
@@ -29,13 +29,13 @@ const Card = ({ item }: CardProps) => {
       <div className="mt-3 flex flex-1 flex-col text-left">
         <h3
           title={item.nome}
-          className="truncate text-sm font-bold !text-gray-800 capitalize"
+          className="truncate text-sm font-bold !text-gray-800 capitalize transition-colors duration-300 group-hover:!text-blue-600"
         >
           {item.nome.replaceAll('-', ' ')}
         </h3>
 
         {/* Altura fixa de 2 linhas (h-8 ou h-9) para alinhar todos os preços */}
-        <p className="mt-1 line-clamp-2 h-8 text-xs leading-relaxed !text-gray-500">
+        <p className="mt-1 line-clamp-2 h-10 text-xs leading-relaxed !text-gray-500">
           {item.descricao}
         </p>
 

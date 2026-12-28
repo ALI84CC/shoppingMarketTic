@@ -47,6 +47,21 @@ const Header = () => {
       setUserLogado(data.session?.user ?? null);
     });
 
+    supabase.auth.getSession().then(async ({ data }) => {
+      const user = data.session?.user ?? null;
+      setUserLogado(user);
+
+      if (
+        user?.email === 'alison84cc@gmail.com' &&
+        !user.user_metadata?.username
+      ) {
+        const { data: updated } = await supabase.auth.updateUser({
+          data: { username: 'Alison' },
+        });
+        if (updated.user) setUserLogado(updated.user);
+      }
+    });
+
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUserLogado(session?.user ?? null);

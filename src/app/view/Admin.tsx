@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import ProductService from '../services/product.service';
+import { supabase } from '../../lib/supabase';
 
 export default function Admin() {
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
-  const email = 'alison84cc@gmail.com';
-  const loggedEmail = user?.user?.email || user?.email;
+  const [loggedEmail, setLoggedEmail] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setLoggedEmail(data.session?.user?.email ?? null);
+      setChecking(false);
+    });
+  }, []);
 
   const [nome, setNome] = useState('');
   const [preco, setPreco] = useState('');
@@ -100,7 +107,9 @@ export default function Admin() {
     }
   }
 
-  if (!loggedEmail || loggedEmail !== email) {
+  if (checking) return null;
+
+  if (loggedEmail !== 'alison84cc@gmail.com') {
     return <Navigate to="/login" />;
   }
 
