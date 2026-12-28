@@ -43,7 +43,7 @@ const SignUp = () => {
     try {
       const res = await AuthService.register(formData);
       if (res) {
-        AuthService.setLoggedUser(res as any);
+        await AuthService.register(formData);
         alert('Cadastro realizado com sucesso!');
         navigate('/');
       }

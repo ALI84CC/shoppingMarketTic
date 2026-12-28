@@ -139,7 +139,7 @@ const Header = () => {
           <div className="order-2 flex shrink-0 items-center gap-3 md:order-3 md:gap-6">
             {userLogado ? (
               <div className="flex items-center gap-2 md:gap-3">
-                <span className="max-w-[110px] truncate text-xs font-medium text-gray-600 sm:max-w-none md:text-sm">
+                <span className="max-w-110px truncate text-xs font-medium text-gray-600 sm:max-w-none md:text-sm">
                   Olá,{' '}
                   <strong className="text-gray-800 capitalize">
                     {userLogado.user_metadata?.username ||
