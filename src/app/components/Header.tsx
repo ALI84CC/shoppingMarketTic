@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import { useShoppingList } from '../contexts/ShoppingCart';
 
 const Header = () => {
-  const { totalQtd } = useShoppingList();
+  const { totalQtd, openCart } = useShoppingList();
   const [inputValue, setInputValue] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -197,9 +197,9 @@ const Header = () => {
               </Link>
             )}
 
-            <Link
-              to="/shopping-cart"
-              className="relative flex items-center justify-center p-1"
+            <button
+              onClick={openCart}
+              className="relative flex cursor-pointer items-center justify-center p-1"
             >
               <CiShoppingCart className="h-8 w-8 text-gray-700 transition-colors hover:text-blue-500 md:h-9 md:w-9" />
               {totalQtd > 0 && (
@@ -207,7 +207,7 @@ const Header = () => {
                   <span>{totalQtd}</span>
                 </div>
               )}
-            </Link>
+            </button>
           </div>
         </div>
       </Container>

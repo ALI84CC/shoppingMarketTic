@@ -7,12 +7,14 @@ import Login from './app/view/Login';
 import SignUp from './app/view/SignUp';
 import Admin from './app/view/Admin';
 import MyOrders from './app/view/MyOrders';
+import CartDrawer from './app/components/CartDrawer';
 
 // 1. O Layout Pai agora cuida APENAS do Header fixo e do Outlet das páginas comuns
 const AppLayout = () => {
   return (
     <div className="min-h-screen w-full bg-gray-200 pb-10 text-gray-900 antialiased">
       <Header />
+      <CartDrawer />
       <Outlet />
     </div>
   );

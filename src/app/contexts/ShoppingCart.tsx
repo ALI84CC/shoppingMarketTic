@@ -26,6 +26,9 @@ export interface ShoppingCartListContextData {
   totalQtd: number;
   isOrderCompleted: boolean;
   lastOrderTotal: number;
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
   addProduct: (product: ProductProps) => void;
   onRemove: (id: number) => void;
   onDecrease: (id: number) => void;
@@ -45,6 +48,7 @@ export const ShoppingListProvider = ({
   const [shoppingList, setShoppingList] = useState<ListItem[]>([]);
   const [isOrderCompleted, setIsOrderCompleted] = useState(false);
   const [lastOrderTotal, setLastOrderTotal] = useState(0);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   // AO ABRIR O SITE: busca o carrinho no Supabase
   useEffect(() => {
@@ -77,6 +81,7 @@ export const ShoppingListProvider = ({
   // 1. ADICIONAR PRODUTO
   const addProduct = async (product: ProductProps) => {
     setIsOrderCompleted(false);
+    setIsCartOpen(true);
 
     const existingItem = shoppingList.find(
       (item) => Number(item.id) === Number(product.id),
@@ -259,6 +264,9 @@ export const ShoppingListProvider = ({
         onDecrease,
         cleanCart,
         finishOrder,
+        isCartOpen,
+        openCart: () => setIsCartOpen(true),
+        closeCart: () => setIsCartOpen(false),
         resetOrder: () => {
           setIsOrderCompleted(false);
           setLastOrderTotal(0);
