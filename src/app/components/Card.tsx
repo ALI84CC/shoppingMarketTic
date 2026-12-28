@@ -29,17 +29,17 @@ const Card = ({ item }: CardProps) => {
       <div className="mt-3 flex flex-1 flex-col text-left">
         <h3
           title={item.nome}
-          className="truncate text-sm font-bold !text-gray-800 capitalize transition-colors duration-300 group-hover:!text-blue-600"
+          className="!text-gray-800! group-hover:!text-blue-600! truncate text-sm font-bold capitalize transition-colors duration-300"
         >
           {item.nome.replaceAll('-', ' ')}
         </h3>
 
         {/* Altura fixa de 2 linhas (h-8 ou h-9) para alinhar todos os preços */}
-        <p className="mt-1 line-clamp-2 h-10 text-xs leading-relaxed !text-gray-500">
+        <p className="!text-gray-500! mt-1 line-clamp-2 h-10 text-xs leading-relaxed">
           {item.descricao}
         </p>
 
-        <div className="mt-3 text-base font-extrabold !text-gray-900">
+        <div className="!text-gray-900! mt-3 text-base font-extrabold">
           {precoFormatado}
         </div>
       </div>
