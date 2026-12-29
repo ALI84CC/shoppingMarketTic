@@ -29,7 +29,7 @@ export interface ShoppingCartListContextData {
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addProduct: (product: ProductProps) => void;
+  addProduct: (product: ProductProps, quantity?: number) => void;
   onRemove: (id: number) => void;
   onDecrease: (id: number) => void;
   cleanCart: () => void;
@@ -79,14 +79,17 @@ export const ShoppingListProvider = ({
   }, []);
 
   // 1. ADICIONAR PRODUTO
-  const addProduct = async (product: ProductProps) => {
+  const addProduct = async (product: ProductProps, quantity = 1) => {
     setIsOrderCompleted(false);
     setIsCartOpen(true);
 
     const existingItem = shoppingList.find(
       (item) => Number(item.id) === Number(product.id),
     );
-    const nextQuantity = existingItem ? existingItem.quantity + 1 : 1;
+    const valorPreco = Number(product?.preco ?? 0);
+    const nextQuantity = existingItem
+      ? existingItem.quantity + quantity
+      : quantity;
 
     setShoppingList((prevList) => {
       if (existingItem) {
@@ -95,20 +98,19 @@ export const ShoppingListProvider = ({
             return {
               ...item,
               quantity: nextQuantity,
-              amount: Number((nextQuantity * product.preco).toFixed(2)),
+              amount: Number((valorPreco * nextQuantity).toFixed(2)),
             };
           }
           return item;
         });
       }
-      const valorPreco = product?.preco ?? 0;
       return [
         ...prevList,
         {
           id: product.id,
           product: product,
-          quantity: 1,
-          amount: Number(valorPreco.toFixed(2)),
+          quantity: quantity,
+          amount: Number((valorPreco * quantity).toFixed(2)),
         },
       ];
     });

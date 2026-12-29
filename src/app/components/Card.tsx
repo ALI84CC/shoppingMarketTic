@@ -4,9 +4,10 @@ import { useShoppingList } from '../contexts/ShoppingCart.tsx';
 
 interface CardProps {
   item: ProductProps;
+  onClick?: () => void;
 }
 
-const Card = ({ item }: CardProps) => {
+const Card = ({ item, onClick }: CardProps) => {
   const { addProduct } = useShoppingList();
 
   const precoFormatado = Number(item.preco).toLocaleString('pt-BR', {
@@ -15,8 +16,10 @@ const Card = ({ item }: CardProps) => {
   });
 
   return (
-    <div className="group flex w-full flex-col justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl">
-      {/* 1. Moldura padronizada: sempre terá 160px (h-40) de altura, independente da API */}
+    <div
+      onClick={onClick}
+      className="group flex w-full cursor-pointer flex-col justify-between rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:border-blue-200 hover:shadow-xl"
+    >
       <div className="flex h-40 w-full items-center justify-center overflow-hidden rounded-lg bg-gray-50 p-4">
         <img
           src={item.imagem}
@@ -48,7 +51,10 @@ const Card = ({ item }: CardProps) => {
       <Button
         className="mt-3 w-full py-2 text-xs font-semibold tracking-wide"
         variant="primary"
-        onClick={() => addProduct(item)}
+        onClick={(e) => {
+          e.stopPropagation();
+          addProduct(item);
+        }}
       >
         Adicionar ao carrinho
       </Button>

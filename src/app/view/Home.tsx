@@ -7,6 +7,7 @@ import List from '../components/List';
 import { twMerge } from 'tailwind-merge';
 import { tv } from 'tailwind-variants';
 import Container from '../components/Container';
+import ProductModal from '../components/ProductModal';
 
 const menulistVariants = tv({
   variants: {
@@ -18,7 +19,7 @@ const menulistVariants = tv({
 
 const Home = () => {
   const [typeFilter, setTypeFilter] = useState('');
-
+  const [selected, setSelected] = useState<ProductProps | null>(null);
   const [isOpenMenu, setIsOpenMenu] = useState(false);
 
   const listOptionsFilter = [
@@ -106,9 +107,14 @@ const Home = () => {
         <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {Array.isArray(products) &&
             products.map((product: ProductProps) => (
-              <Card key={product.id} item={product} />
+              <Card
+                key={product.id}
+                item={product}
+                onClick={() => setSelected(product)}
+              />
             ))}
         </div>
+        <ProductModal product={selected} onClose={() => setSelected(null)} />
       </Container>
     </main>
   );
